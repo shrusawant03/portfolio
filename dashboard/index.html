@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Marketplace 360 control tower</title>
+<meta name="claude:search" content="Interactive e-commerce analytics dashboard on the public Olist Brazilian marketplace data. Filter by year, state and category, click the dot map, and move through six stations: overview, customers, catalog, delivery, payments, forecast. Night freight control room look.">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* layout: route-line nav of six stations, filter strip, 12-column bento that stacks on phones */
+:root{--bg:#0b181b;--panel:#112428;--line:#23444a;--fg:#e8f1ee;--mute:#8fabac;--amber:#ffb020;--teal:#34d3bc;--coral:#ff6147;--violet:#9d8cff;--dim:#1b373c;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef2ee;--panel:#fbfcf9;--line:#c8d5d0;--fg:#10262a;--mute:#53696b;--amber:#b26b00;--teal:#007f6d;--coral:#c8331c;--violet:#5a46c9;--dim:#dbe5e0;color-scheme:light}}
+:root[data-theme="light"]{--bg:#eef2ee;--panel:#fbfcf9;--line:#c8d5d0;--fg:#10262a;--mute:#53696b;--amber:#b26b00;--teal:#007f6d;--coral:#c8331c;--violet:#5a46c9;--dim:#dbe5e0;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 "IBM Plex Sans",system-ui,sans-serif;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;margin:0;letter-spacing:.01em;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,60px);line-height:.95;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--amber)}
+h2{font-size:21px}
+.sub,.note{color:var(--mute);margin:4px 0 0;max-width:72ch}
+.note{font-size:12.5px;margin:0 0 10px}
+nav{display:flex;overflow-x:auto;margin:22px 0 14px;position:relative}
+nav a{flex:1;min-width:104px;text-align:center;color:var(--mute);text-decoration:none;padding-top:26px;position:relative;font:600 16px "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.06em}
+nav a:before{content:"";position:absolute;top:8px;left:0;right:0;height:4px;background:var(--line)}
+nav a:after{content:"";position:absolute;top:2px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--bg);border:4px solid var(--mute)}
+nav a.on{color:var(--fg)} nav a.on:after{border-color:var(--amber);background:var(--amber);box-shadow:0 0 0 5px color-mix(in srgb,var(--amber) 25%,transparent)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+select,button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 10px;font:inherit;border-radius:3px;cursor:pointer;max-width:100%}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:16px}
+.kpi{background:var(--panel);padding:12px 14px}
+.kpi b{display:block;font:800 34px/1.1 "Big Shoulders Display",sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);padding:14px;grid-column:span 6;min-width:0}
+.w12{grid-column:span 12}.w8{grid-column:span 8}.w7{grid-column:span 7}.w5{grid-column:span 5}.w4{grid-column:span 4}
+@media(max-width:860px){.card{grid-column:span 12}}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mute);font:11px "IBM Plex Mono",monospace}
+.bar{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr) 80px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0;border:0;background:none;width:100%;text-align:left}
+.bar i{height:12px;background:var(--teal);display:block}.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar em{font:12px "IBM Plex Mono",monospace;font-style:normal;text-align:right}
+canvas{width:100%;display:block;cursor:crosshair}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:400}
+.tree{position:relative;height:300px}.tree button{position:absolute;overflow:hidden;padding:4px 6px;text-align:left;font-size:11.5px;line-height:1.25;border:2px solid var(--panel);border-radius:0}
+#tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);padding:5px 9px;font:12px "IBM Plex Mono",monospace;border-radius:3px;z-index:20;max-width:260px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:12px;margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;margin-right:5px}
+</style>
+<a href="../index.html#marketplace" style="display:inline-block;margin:12px 16px 0;color:inherit;font:600 14px system-ui">Back to Shrusti's portfolio</a>
+<div class="wrap">
+<h1>Marketplace <em>360</em> control tower</h1>
+<p class="sub">Olist, Brazil, September 2016 to October 2018. Every order from purchase to doorstep to review. Independent portfolio project.</p>
+<nav id="nav" aria-label="Dashboard pages"></nav>
+<div class="filters">
+<select id="fy" aria-label="Year"><option value="">All years</option><option>2016</option><option>2017</option><option>2018</option></select>
+<select id="fs" aria-label="Customer state"><option value="">All of Brazil</option></select>
+<select id="fc" aria-label="Product category"><option value="">All categories</option></select>
+<button id="reset">Clear filters</button></div>
+<div class="kpis" id="kpis"></div>
+<div class="grid" id="page"></div>
+<p class="note" style="margin-top:20px">Data: Brazilian E-Commerce Public Dataset by Olist (Kaggle, CC BY-NC-SA 4.0). Item revenue excludes cancelled and unavailable orders.</p>
+</div>
+<div id="tip" hidden></div>
+<script src="data.js"></script>
+<script>
+const M=window.MK,$=s=>document.querySelector(s);
+function dec(s,T){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)}
+const O={m:dec(M.o.m,Uint8Array),st:dec(M.o.st,Uint8Array),status:dec(M.o.status,Uint8Array),late:dec(M.o.late,Uint8Array),dd:dec(M.o.dd,Int32Array),dl:dec(M.o.dl,Int16Array),sc:dec(M.o.sc,Uint8Array),seg:dec(M.o.seg,Uint8Array),cu:dec(M.o.cu,Uint32Array)};
+const I={o:dec(M.i.o,Uint32Array),cat:dec(M.i.cat,Uint8Array),pr:dec(M.i.pr,Float32Array),fr:dec(M.i.fr,Float32Array),sel:dec(M.i.sel,Uint16Array)};
+const P={o:dec(M.p.o,Uint32Array),t:dec(M.p.t,Uint8Array),n:dec(M.p.n,Uint8Array),v:dec(M.p.v,Float32Array)};
+const N=O.m.length,valid=M.statuses.map(s=>s!=='canceled'&&s!=='unavailable');
+const F={y:'',s:'',c:''};
+const fmt=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':Math.round(n).toLocaleString('en-IN');
+const money=n=>'R$ '+fmt(n),pc=(a,b,d=1)=>b?(100*a/b).toFixed(d)+'%':'n/a',nice=s=>s.replace(/_/g,' ');
+function agg(){
+ const inCat=new Uint8Array(N);if(F.c!=='')for(let k=0;k<I.o.length;k++)if(I.cat[k]==F.c)inCat[I.o[k]]=1;
+ const ok=new Uint8Array(N);for(let i=0;i<N;i++)ok[i]=(!F.y||M.months[O.m[i]].startsWith(F.y))&&(F.s===''||O.st[i]==F.s)&&(F.c===''||inCat[i])?1:0;
+ const Z=n=>new Float64Array(n),A={ok,all:0,deliv:0,dn:0,late:0,ddSum:0,scSum:0,scN:0,rev:0,fr:0,orders:0,
+  mRev:Z(M.months.length),mOrd:Z(M.months.length),mLate:Z(M.months.length),mDel:Z(M.months.length),sRev:Z(27),sDel:Z(27),sLate:Z(27),sDays:Z(27),
+  cRev:Z(M.cats.length),cUnit:Z(M.cats.length),cSc:Z(M.cats.length),cScN:Z(M.cats.length),scores:Z(6),status:Z(M.statuses.length),days:Z(31),
+  dlSc:Z(7),dlN:Z(7),segN:Z(7),segR:Z(7),pV:Z(5),pN:Z(5),inst:Z(25),payV:0,mPay:Z(M.months.length),sel:new Map()};
+ const custOrd=new Map(),custSeg=new Map();
+ for(let i=0;i<N;i++){if(!ok[i])continue;const st=O.st[i];A.all++;A.status[O.status[i]]++;
+  if(M.statuses[O.status[i]]==='delivered')A.deliv++;
+  if(O.sc[i]){A.scSum+=O.sc[i];A.scN++;A.scores[O.sc[i]]++}
+  if(O.late[i]<2){A.dn++;A.late+=O.late[i];A.ddSum+=O.dd[i]/100;A.sDel[st]++;A.sLate[st]+=O.late[i];A.sDays[st]+=O.dd[i]/100;A.mDel[O.m[i]]++;A.mLate[O.m[i]]+=O.late[i];
+   A.days[Math.min(30,Math.floor(O.dd[i]/100))]++;const d=O.dl[i],b=d<-7?0:d<0?1:d==0?2:d<=3?3:d<=7?4:d<=14?5:6;if(O.sc[i]){A.dlSc[b]+=O.sc[i];A.dlN[b]++}}}
+ const counted=new Uint8Array(N),seen=new Set();
+ for(let k=0;k<I.o.length;k++){const i=I.o[k];if(!ok[i]||!valid[O.status[i]]||(F.c!==''&&I.cat[k]!=F.c))continue;
+  const v=Math.round(I.pr[k]*100)/100,c=I.cat[k];A.rev+=v;A.fr+=I.fr[k];A.mRev[O.m[i]]+=v;A.sRev[O.st[i]]+=v;A.cRev[c]+=v;A.cUnit[c]++;
+  const key=i*100+c;if(!seen.has(key)){seen.add(key);if(O.sc[i]){A.cSc[c]+=O.sc[i];A.cScN[c]++}}
+  let s=A.sel.get(I.sel[k]);if(!s)A.sel.set(I.sel[k],s={rev:0,o:new Set(),sc:0,n:0,late:0,dn:0});s.rev+=v;
+  if(!s.o.has(i)){s.o.add(i);if(O.sc[i]){s.sc+=O.sc[i];s.n++}if(O.late[i]<2){s.dn++;s.late+=O.late[i]}}
+  if(O.seg[i]<7)A.segR[O.seg[i]]+=v;
+  if(!counted[i]){counted[i]=1;A.orders++;A.mOrd[O.m[i]]++;custOrd.set(O.cu[i],(custOrd.get(O.cu[i])||0)+1);if(O.seg[i]<7)custSeg.set(O.cu[i],O.seg[i])}}
+ A.cust=custOrd.size;A.rep=0;A.freq=Z(6);for(const n of custOrd.values()){if(n>1)A.rep++;A.freq[Math.min(n,5)]++}
+ for(const s of custSeg.values())A.segN[s]++;
+ for(let k=0;k<P.o.length;k++){if(!ok[P.o[k]])continue;const v=Math.round(P.v[k]*100)/100;A.pV[P.t[k]]+=v;A.pN[P.t[k]]++;A.payV+=v;A.mPay[O.m[P.o[k]]]+=v;if(P.t[k]==0)A.inst[Math.min(24,P.n[k])]++}
+ return A}
+const card=(cls,title,body,note='')=>`<section class="card ${cls}"><h2>${title}</h2>${note?`<p class="note">${note}</p>`:''}${body}</section>`;
+function bars(rows,f,color='var(--teal)',attr){const mx=Math.max(1e-9,...rows.map(r=>r[1]));return rows.length?rows.map(r=>`<${attr?'button':'div'} class="bar" ${attr?`data-${attr}="${r[2]}"`:''} data-tip="${r[0]}: ${f(r[1])}"><span>${r[0]}</span><div><i style="width:${100*r[1]/mx}%;background:${r[3]||color}"></i></div><em>${f(r[1])}</em></${attr?'button':'div'}>`).join(''):'<p class="note">No orders match these filters.</p>'}
+function cols(labels,vals,f,color='var(--teal)',h=210){const W=560,mx=Math.max(1e-9,...vals),n=vals.length,w=(W-20)/n;
+ return `<svg viewBox="0 0 ${W} ${h+22}">`+vals.map((v,i)=>{const bh=(h-20)*v/mx;return `<rect x="${10+i*w+1}" y="${h-bh}" width="${Math.max(1,w-3)}" height="${bh}" fill="${Array.isArray(color)?color[i]:color}" data-tip="${labels[i]}: ${f(v)}"/>`+(n<9?`<text x="${10+i*w+w/2}" y="${h-bh-5}" text-anchor="middle">${f(v)}</text>`:'')+(i%Math.ceil(n/8)==0?`<text x="${10+i*w+w/2}" y="${h+15}" text-anchor="middle">${labels[i]}</text>`:'')}).join('')+'</svg>'}
+function lines(labels,series,f,h=230){const W=760,L=52,mx=Math.max(1,...series.flatMap(s=>s.v.filter(x=>x!=null)))*1.08,n=labels.length,x=i=>L+i*(W-L-12)/Math.max(1,n-1),y=v=>h-v/mx*(h-10);
+ let g=[0,.5,1].map(t=>`<line x1="${L}" x2="${W-12}" y1="${y(mx*t/1.08)}" y2="${y(mx*t/1.08)}" stroke="var(--line)"/><text x="${L-6}" y="${y(mx*t/1.08)+4}" text-anchor="end">${fmt(mx*t/1.08)}</text>`).join('');
+ series.forEach((s,k)=>{let d='',pen=false;s.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i)+' '+y(v);pen=true});
+  if(s.area){const nn=s.v.map((v,i)=>v==null?-1:i).filter(i=>i>=0),a=x(nn[0]),b=x(nn[nn.length-1]);g+=`<path d="${d}L${b} ${h}L${a} ${h}Z" fill="${s.c}" opacity=".16"/>`}
+  g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5" ${s.dash?'stroke-dasharray="6 4"':''}/>`;
+  s.v.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${s.c}" data-tip="${labels[i]} ${s.n}: ${f(v)}"/>`})});
+ labels.forEach((l,i)=>{if(i%Math.ceil(n/8)==0)g+=`<text x="${x(i)}" y="${h+16}" text-anchor="middle">${l}</text>`});
+ return `<svg viewBox="0 0 ${W} ${h+24}">${g}</svg><div class="legend">${series.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('')}</div>`}
+function monthsShown(){return M.months.map((m,i)=>i).filter(i=>F.y?M.months[i].startsWith(F.y)&&M.months[i]>='2017-01'&&M.months[i]<='2018-08':M.months[i]>='2017-01'&&M.months[i]<='2018-08')}
+function trend(arr,name,c,f){const ix=monthsShown();return ix.length?lines(ix.map(i=>M.months[i].slice(2)),[{n:name,v:ix.map(i=>arr[i]),c,area:1}],f):'<p class="note">2016 has too few orders for a monthly trend. Choose 2017 or 2018.</p>'}
+function tree(A){let items=A.cRev.reduce((a,v,i)=>(v>0&&a.push({i,v}),a),[]).sort((a,b)=>b.v-a.v).slice(0,18),out='';
+ (function split(a,x,y,w,h){if(!a.length)return;if(a.length==1){const t=a[0],sc=A.cSc[t.i]/(A.cScN[t.i]||1),col=sc>=4.1?'var(--teal)':sc>=3.9?'var(--amber)':'var(--coral)';
+   out+=`<button data-cat="${t.i}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;background:color-mix(in srgb,${col} 28%,var(--panel))" data-tip="${nice(M.cats[t.i])}: ${money(t.v)}, rating ${sc.toFixed(2)}">${w>9&&h>12?`<b>${nice(M.cats[t.i])}</b><br>${money(t.v)}`:''}</button>`;return}
+  const tot=a.reduce((s,t)=>s+t.v,0);let k=0,acc=0;while(k<a.length-1&&acc<tot/2)acc+=a[k++].v;const r=acc/tot;
+  if(w*2.6>h){split(a.slice(0,k),x,y,w*r,h);split(a.slice(k),x+w*r,y,w*(1-r),h)}else{split(a.slice(0,k),x,y,w,h*r);split(a.slice(k),x,y+h*r,w,h*(1-r))}})(items,0,0,100,100);
+ return `<div class="tree">${out}</div>`}
+const mapCard=(cls,title,mode)=>card(cls,title,`<canvas id="map" data-mode="${mode}" width="900" height="860" role="img" aria-label="Dot map of Brazil by state"></canvas><div class="legend" id="leg"></div>`,'Each dot is a postcode area. Select one to filter by its state.');
+let pos=[];
+function drawMap(A){const cv=$('#map');if(!cv)return;const g=cv.getContext('2d'),mode=cv.dataset.mode,css=getComputedStyle(document.documentElement),col=k=>css.getPropertyValue(k).trim();
+ const val=M.states.map((_,s)=>mode==='late'?(A.sDel[s]?100*A.sLate[s]/A.sDel[s]:null):(A.sRev[s]||null)),mx=Math.max(1,...val.map(v=>v||0));
+ const colour=v=>v==null?col('--dim'):mode==='late'?(v<6?col('--teal'):v<10?col('--amber'):col('--coral')):(v>mx*.3?col('--amber'):v>mx*.05?col('--teal'):col('--violet'));
+ $('#leg').innerHTML=(mode==='late'?[['--teal','under 6% late'],['--amber','6 to 10%'],['--coral','over 10%']]:[['--amber','top revenue states'],['--teal','middle'],['--violet','smaller']]).map(l=>`<span><i style="background:var(${l[0]})"></i>${l[1]}</span>`).join('');
+ pos=M.pts.map(p=>[(p[0]+74.5)/40.5*880+10,(6-p[1])/40*850+5,p[2]]);g.clearRect(0,0,900,860);
+ for(const [x,y,s] of pos){g.globalAlpha=F.s===''||F.s==s?.85:.18;g.fillStyle=colour(val[s]);g.fillRect(x,y,3.2,3.2)}g.globalAlpha=1;
+ const near=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*860/r.height;let b=null,d=500;for(const p of pos){const q=(p[0]-x)**2+(p[1]-y)**2;if(q<d){d=q;b=p[2]}}return b};
+ cv.onmousemove=e=>{const s=near(e);tip(e,s==null?'':`${M.states[s]}: ${val[s]==null?'no data':mode==='late'?val[s].toFixed(1)+'% late':money(val[s])}`)};
+ cv.onmouseleave=()=>$('#tip').hidden=true;
+ cv.onclick=e=>{const s=near(e);if(s!=null){F.s=F.s==s?'':String(s);$('#fs').value=F.s;render()}}}
+const topN=(vals,names,n=10)=>vals.reduce((a,v,i)=>(v>0&&a.push([names(i),v,i]),a),[]).sort((a,b)=>b[1]-a[1]).slice(0,n);
+const dlNames=['8+ early','1-7 early','on date','1-3 late','4-7 late','8-14 late','15+ late'];
+function cliff(A){const v=Array.from(A.dlSc,(s,i)=>A.dlN[i]?s/A.dlN[i]:0);return cols(dlNames,v,x=>x.toFixed(2),v.map((_,i)=>i<3?'var(--teal)':i==3?'var(--amber)':'var(--coral)'))}
+const PAGES={
+overview:['Overview',A=>[['Item revenue',money(A.rev)],['Orders',fmt(A.orders)],['Customers',fmt(A.cust)],['Average order value',A.orders?'R$ '+(A.rev/A.orders).toFixed(2):'n/a'],['Average review',A.scN?(A.scSum/A.scN).toFixed(2)+' / 5':'n/a'],['Delivery rate',pc(A.deliv,A.all)]],
+ A=>mapCard('w5','Where the money lands','rev')+card('w7','Monthly item revenue',trend(A.mRev,'revenue R$','var(--amber)',money)+'<h2 style="margin-top:18px">Orders by month</h2>'+trend(A.mOrd,'orders','var(--teal)',fmt),'Complete months only, January 2017 to August 2018.')+card('w7','Category load',tree(A),'Size is revenue. Colour is rating: teal 4.1+, amber 3.9 to 4.1, coral below. Select to filter.')+card('w5','Order status',bars(topN(A.status,i=>M.statuses[i],8),fmt))+card('w6','Top 10 categories',bars(topN(A.cRev,i=>nice(M.cats[i])),money,'var(--teal)','cat'))+card('w6','Revenue by state',bars(topN(A.sRev,i=>M.states[i]),money,'var(--amber)','state'))],
+customers:['Customers',A=>[['Customers',fmt(A.cust)],['Bought again',fmt(A.rep)],['Repeat rate',pc(A.rep,A.cust,2)],['Bought once',fmt(A.cust-A.rep)],['Spend per customer',A.cust?'R$ '+(A.rev/A.cust).toFixed(2):'n/a']],
+ A=>card('w6','RFM segments by revenue',bars(M.segs.map((s,i)=>[s,A.segR[i],i]).sort((a,b)=>b[1]-a[1]),money,'var(--violet)'),'Segments come from full history; filters show who is inside the selection.')+card('w6','RFM segments by headcount',bars(M.segs.map((s,i)=>[s,A.segN[i],i]).sort((a,b)=>b[1]-a[1]),fmt))+card('w4','Orders per customer',cols(['1','2','3','4','5+'],[...A.freq].slice(1),fmt,'var(--amber)'),'Within the current filters.')+card('w8','Cohort retention, % returning',`<div class="scroll"><table><tr><th>First purchase</th><th>Buyers</th>${[1,2,3,4,5,6].map(i=>`<th>M+${i}</th>`).join('')}</tr>${M.cohort.map(r=>`<tr><td>${r[0]}</td><td>100%</td>${r.slice(2,8).map(v=>v==null?'<td></td>':`<td style="background:color-mix(in srgb,var(--teal) ${Math.min(70,v*80)}%,transparent)">${v.toFixed(2)}</td>`).join('')}</tr>`).join('')}</table></div>`,'All customers; filters do not apply to this table.')+card('w12','Monthly orders',trend(A.mOrd,'orders','var(--teal)',fmt))],
+catalog:['Catalog',A=>[['Item revenue',money(A.rev)],['Units sold',fmt(A.cUnit.reduce((a,b)=>a+b,0))],['Average item price','R$ '+(A.rev/(A.cUnit.reduce((a,b)=>a+b,0)||1)).toFixed(2)],['Active sellers',fmt(A.sel.size)],['Top category share',pc(Math.max(0,...A.cRev),A.rev)]],
+ A=>{const S=[...A.sel].map(([id,s])=>({id,rev:s.rev,o:s.o.size,sc:s.n?s.sc/s.n:null,late:s.dn?100*s.late/s.dn:null})).sort((a,b)=>b.rev-a.rev);
+ const pl=S.filter(s=>s.o>=30&&s.sc),mx=Math.max(31,...pl.map(s=>s.o)),x=o=>40+Math.log(o/30)/Math.log(mx/30||2)*700,y=v=>230-(v-1)/4*220;
+ const sc=`<svg viewBox="0 0 760 255">${[1,2,3,4,5].map(v=>`<line x1="40" x2="750" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="30" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')}${pl.map(s=>`<circle cx="${x(s.o)}" cy="${y(s.sc)}" r="${2+Math.sqrt(s.rev)/60}" fill="${s.sc<3.5?'var(--coral)':'var(--teal)'}" opacity=".6" data-tip="Seller ${M.sellers[s.id]} (${M.sellerState[s.id]}): ${s.o} orders, rating ${s.sc.toFixed(2)}, ${money(s.rev)}"/>`).join('')}<text x="40" y="250">30 orders</text><text x="750" y="250" text-anchor="end">${mx} orders (log scale)</text></svg>`;
+ return card('w12','Seller radar',sc,'Sellers with 30 or more orders. Coral is rated below 3.5.')+card('w6','Categories by revenue',tree(A))+card('w6','Lowest revenue categories (100+ units)',bars(A.cRev.reduce((a,v,i)=>(A.cUnit[i]>=100&&a.push([nice(M.cats[i]),v,i]),a),[]).sort((a,b)=>a[1]-b[1]).slice(0,10),money,'var(--coral)','cat'))+card('w12','Top 15 sellers',`<div class="scroll"><table><tr><th>Seller</th><th>State</th><th>Revenue</th><th>Orders</th><th>Rating</th><th>Late</th></tr>${S.slice(0,15).map(s=>`<tr><td>${M.sellers[s.id]}</td><td>${M.sellerState[s.id]}</td><td>${money(s.rev)}</td><td>${s.o}</td><td>${s.sc?s.sc.toFixed(2):'n/a'}</td><td style="color:${s.late>10?'var(--coral)':'inherit'}">${s.late==null?'n/a':s.late.toFixed(1)+'%'}</td></tr>`).join('')}</table></div>`)}],
+delivery:['Delivery',A=>[['Delivered with date',fmt(A.dn)],['Late',pc(A.late,A.dn,2)],['Average days',A.dn?(A.ddSum/A.dn).toFixed(2):'n/a'],['Late orders',fmt(A.late)],['Cancelled',fmt(A.status[M.statuses.indexOf('canceled')])]],
+ A=>mapCard('w5','Lateness map','late')+card('w7','The review cliff',cliff(A),'Average review score by delivery date against the promised date.')+card('w6','Late rate by month, %',trend(A.mLate.map((v,i)=>A.mDel[i]?100*v/A.mDel[i]:0),'late %','var(--coral)',v=>v.toFixed(1)+'%'))+card('w6','Days to deliver',cols([...Array(31).keys()].map(i=>i==30?'30+':String(i)),[...A.days],fmt))+card('w6','States with the highest late rate',bars(A.sDel.reduce((a,v,i)=>(v>=30&&a.push([M.states[i],100*A.sLate[i]/v,i]),a),[]).sort((a,b)=>b[1]-a[1]).slice(0,10),v=>v.toFixed(1)+'%','var(--coral)','state'),'At least 30 delivered orders.')+card('w6','Slowest states, average days',bars(A.sDel.reduce((a,v,i)=>(v>=30&&a.push([M.states[i],A.sDays[i]/v,i]),a),[]).sort((a,b)=>b[1]-a[1]).slice(0,10),v=>v.toFixed(1),'var(--amber)','state'))],
+payments:['Payments',A=>[['Payment value',money(A.payV)],['Credit card share',pc(A.pV[0],A.payV)],['Reviews',fmt(A.scN)],['Average review',A.scN?(A.scSum/A.scN).toFixed(2):'n/a'],['1 and 2 star share',pc(A.scores[1]+A.scores[2],A.scN)]],
+ A=>card('w6','Payment value by method',bars(topN(A.pV,i=>nice(M.ptypes[i]),4),money,'var(--amber)'),'Includes freight and every order status, so it differs from item revenue.')+card('w6','Average payment by method',bars(A.pN.reduce((a,v,i)=>(v&&i<4&&a.push([nice(M.ptypes[i]),A.pV[i]/v,i]),a),[]),v=>'R$ '+v.toFixed(0)))+card('w6','Credit card installments',cols([...Array(24).keys()].map(i=>String(i+1)),[...A.inst].slice(1),fmt,'var(--violet)'))+card('w6','Review scores',cols(['1 star','2','3','4','5 star'],[...A.scores].slice(1),fmt,['var(--coral)','var(--coral)','var(--amber)','var(--teal)','var(--teal)']))+card('w6','Score against delivery timing',cliff(A))+card('w6','Lowest rated categories (100+ reviews)',bars(A.cSc.reduce((a,v,i)=>(A.cScN[i]>=100&&a.push([nice(M.cats[i]),v/A.cScN[i],i]),a),[]).sort((a,b)=>a[1]-b[1]).slice(0,8),v=>v.toFixed(2),'var(--coral)','cat'))+card('w12','Payment value by month',trend(A.mPay,'payments R$','var(--amber)',money))],
+forecast:['Forecast',()=>{const e=M.fev[0];return [['Next month orders',fmt(M.forecast[20].future_forecast)],['Forecast error (MAPE)',e.MAPE.toFixed(1)+'%'],['Forecast MAE',fmt(e.MAE)+' orders'],['Repeat model ROC-AUC',M.model[1].roc_auc.toFixed(2)],['Model precision',pc(M.model[1].precision,1)]]},
+ ()=>{const f=M.forecast;return card('w12','Orders: actual and forecast',lines(f.map(r=>r.month.slice(2)),[{n:'actual',v:f.map(r=>r.actual),c:'var(--teal)',area:1},{n:'test forecast',v:f.map(r=>r.test_forecast),c:'var(--amber)',dash:1},{n:'next 3 months',v:f.map(r=>r.future_forecast),c:'var(--coral)',dash:1}],fmt),'3-month average, chosen on 4 held-out months. It gives a flat line. With 20 months of history, yearly seasonality cannot be measured. Filters do not apply on this page.')+
+ card('w6','Forecast models compared',`<div class="scroll"><table><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>MAPE</th></tr>${M.fev.map(r=>`<tr><td>${r.model}</td><td>${fmt(r.MAE)}</td><td>${fmt(r.RMSE)}</td><td>${r.MAPE.toFixed(1)}%</td></tr>`).join('')}</table></div>`)+
+ card('w6','Next month by category',`<div class="scroll"><table><tr><th>Category</th><th>Orders</th><th>Test error</th></tr>${M.fcat.map(r=>`<tr><td>${nice(r.category)}</td><td>${fmt(r.next_month_forecast)}</td><td style="color:${r.test_MAPE>30?'var(--coral)':'inherit'}">${r.test_MAPE.toFixed(0)}%</td></tr>`).join('')}</table></div>`)+
+ card('w7','Will they buy again? Model test',`<div class="scroll"><table><tr><th>Model</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th><th>Top 10% lift</th></tr>${M.model.map(r=>`<tr><td>${r.model}</td><td>${pc(r.precision,1)}</td><td>${pc(r.recall,1)}</td><td>${r.f1.toFixed(3)}</td><td>${r.roc_auc.toFixed(3)}</td><td>${r.top10_lift.toFixed(2)}x</td></tr>`).join('')}</table></div><p class="sub">Verdict: weak. Barely 1 in 80 customers returns within 180 days, so use these scores for low-cost campaigns only and rely on RFM segments for action.</p>`)+
+ card('w5','What the forest looks at',bars(M.imp.map((r,i)=>[r['Unnamed: 0']||r.index||r[Object.keys(r)[0]],r.importance,i]).reverse(),v=>v.toFixed(3),'var(--violet)'))}]};
+function tip(e,t){const el=$('#tip');if(!t){el.hidden=true;return}el.hidden=false;el.textContent=t;el.style.left=Math.min(e.clientX+12,innerWidth-el.offsetWidth-8)+'px';el.style.top=(e.clientY+14)+'px'}
+let cache,key;
+function render(){const id=PAGES[location.hash.slice(1)]?location.hash.slice(1):'overview',[,k,body]=PAGES[id];
+ const nk=JSON.stringify(F);if(nk!==key){cache=agg();key=nk}
+ $('#nav').innerHTML=Object.entries(PAGES).map(([i,p])=>`<a href="#${i}" class="${i==id?'on':''}">${p[0]}</a>`).join('');
+ $('.filters').hidden=id==='forecast';$('#kpis').innerHTML=k(cache).map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+ $('#page').innerHTML=body(cache);$('#tip').hidden=true;drawMap(cache)}
+M.states.forEach((s,i)=>$('#fs').add(new Option(s,i)));M.cats.forEach((c,i)=>$('#fc').add(new Option(nice(c),i)));
+[['fy','y'],['fs','s'],['fc','c']].forEach(([el,k])=>$('#'+el).onchange=e=>{F[k]=e.target.value;render()});
+$('#reset').onclick=()=>{F.y=F.s=F.c='';['fy','fs','fc'].forEach(i=>$('#'+i).value='');render()};
+$('#page').addEventListener('click',e=>{const b=e.target.closest('[data-cat],[data-state]');if(!b)return;const k=b.dataset.cat!=null?'c':'s',v=b.dataset.cat??b.dataset.state;F[k]=F[k]===v?'':v;$(k==='c'?'#fc':'#fs').value=F[k];render()});
+$('#page').addEventListener('mousemove',e=>{if(e.target.id==='map')return;const t=e.target.closest('[data-tip]');tip(e,t?t.dataset.tip:'')});
+addEventListener('hashchange',render);matchMedia('(prefers-color-scheme:light)').addEventListener('change',render);
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+render();
+</script>

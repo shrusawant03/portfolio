@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shrusti Sawant, data analyst portfolio</title>
+<meta name="description" content="Entry-level data analyst in Mumbai. Projects in SQL, Python and Excel, including an analysis of 99,000+ e-commerce orders.">
+<meta property="og:title" content="Shrusti Sawant, data analyst portfolio">
+<meta property="og:description" content="Why do late parcels lose stars? An analysis of 99,000+ e-commerce orders, and more.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shrusawant03.github.io/portfolio/">
+<meta property="og:image" content="https://shrusawant03.github.io/portfolio/assets/share.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232336b8'/%3E%3Cpath d='M7 24V15h4v9zm7 0V8h4v16zm7 0V12h4v12z' fill='%23ffb81f'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Bric;src:url(assets/display.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Inst;src:url(assets/body.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--blue:#2336b8;--deep:#16215f;--sun:#ffb81f;--paper:#f6f7fb;--card:#fff;--ink:#151b36;--mute:#515977;--line:#d9ddeb;--leaf:#1f5c45;--mint:#e4f1e8;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.65 Inst,system-ui,sans-serif}
+h1,h2,h3{font-family:Bric,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.6vw,68px);font-weight:750;letter-spacing:-.025em}
+h2{font-size:clamp(32px,4.4vw,50px);font-weight:700;letter-spacing:-.02em}
+h3{font-size:22px;font-weight:650}
+p{margin:12px 0 0;max-width:68ch}
+a{color:var(--blue);text-underline-offset:3px}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px}
+nav b{font:700 19px Bric,sans-serif;white-space:nowrap}
+nav div{display:flex;gap:22px;overflow-x:auto;white-space:nowrap}
+nav a{color:#fff;text-decoration:none;font-size:15px;padding:6px 0}
+nav a:hover{text-decoration:underline;color:var(--sun)}
+.hero{background:var(--blue);color:#fff;padding:64px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero p{color:#e1e5ff;font-size:19px}
+.who{font:600 20px Bric,sans-serif;margin:0 0 14px;color:var(--sun)!important}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-block;padding:12px 22px;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;text-decoration:none;line-height:1.3}
+.btn:hover{background:var(--deep);border-color:var(--deep)}
+.btn.line{background:transparent;color:var(--blue)}
+.btn.line:hover{background:var(--blue);color:#fff}
+.hero .btn{background:var(--sun);border-color:var(--sun);color:var(--deep)}
+.hero .btn:hover{background:#fff;border-color:#fff}
+.hero .btn.line{background:transparent;border-color:#fff;color:#fff}
+.hero .btn.line:hover{background:#fff;color:var(--deep)}
+.probe{background:#fff;color:var(--ink);border-radius:18px;padding:26px;box-shadow:0 24px 50px -20px #070c35}
+.probe p{color:var(--mute);font-size:15px;margin:6px 0 0}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:16px}
+.score strong{font:750 68px/1 Bric,sans-serif;font-variant-numeric:tabular-nums}
+.stars{display:inline-block;font-size:28px;letter-spacing:3px;background:linear-gradient(90deg,var(--sun) var(--f),var(--line) var(--f));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;height:170px;margin-top:12px}
+.bars button{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;text-align:center;font-size:12px;line-height:1.25;color:var(--mute);min-width:0}
+.bars button:focus-visible{outline:3px solid var(--blue)}
+.bars i{display:block;border-radius:5px 5px 0 0;background:#c5cbe8}
+.bars span{height:32px;padding-top:4px}
+.bars button:hover i{background:#8f9ada}
+.bars button[aria-pressed=true]{color:var(--ink);font-weight:700}
+.bars button[aria-pressed=true] i{background:var(--blue)}
+section{padding:84px 0}
+.lead{font-size:19px;color:var(--mute)}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.facts{margin:0;border-top:2px solid var(--ink)}
+.facts div{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:600}
+.case{background:var(--card);border-block:1px solid var(--line)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);margin:36px 0;border-block:2px solid var(--ink)}
+.nums div{padding:20px 18px 20px 0}
+.nums strong{display:block;font:700 40px/1.1 Bric,sans-serif;color:var(--blue)}
+.nums span{font-size:15px;color:var(--mute);line-height:1.4;display:block}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:600 15px Inst,sans-serif;padding:9px 16px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px 8px 0 0;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#0b181b;color:#fff;border-color:#0b181b}
+.screen{background:#0b181b;border-radius:0 14px 14px 14px;padding:12px;height:520px;overflow:auto}
+.screen img{width:100%}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:48px}
+.story ul{padding-left:20px;margin:12px 0 0}.story li{margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:22px 0 0;list-style:none}
+.tags li{border:1px solid var(--line);border-radius:6px;padding:3px 12px;font-size:14px;background:var(--paper)}
+.bloom{background:var(--mint)}
+.bloom h2,.bloom h3{color:var(--leaf)}
+.bloom .btn{background:var(--leaf);border-color:var(--leaf)}
+.bloom .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.shelf{background:#fff;border-radius:18px;padding:8px 26px}
+.shelf div{padding:16px 0;border-bottom:1px solid #d5e5da}
+.shelf div:last-child{border:0}
+.shelf p{margin:4px 0 0;font-size:15.5px;color:var(--mute)}
+.skills{margin-top:34px;border-top:2px solid var(--ink)}
+.skills div{display:grid;grid-template-columns:200px 1fr 250px;gap:22px;padding:20px 0;border-bottom:1px solid var(--line)}
+.skills p{margin:0}.skills .where{color:var(--mute);font-size:15px}
+.certs{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:32px}
+.cert{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--sun);border-radius:10px;padding:22px}
+.cert p{margin:8px 0 0;color:var(--mute);font-size:15px}
+footer{background:var(--deep);color:#fff;padding:76px 0 40px}
+footer p{color:#cfd5f8}
+footer a{color:#fff}
+.contact{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.contact a{border:2px solid #fff;border-radius:8px;padding:11px 20px;text-decoration:none;font-weight:600;overflow-wrap:anywhere}
+.contact a:hover{background:var(--sun);border-color:var(--sun);color:var(--deep)}
+footer small{display:block;margin-top:56px;color:#aab3e6}
+@media(max-width:880px){
+.hero .wrap,.about,.story,.bloom .split{grid-template-columns:1fr}
+.nums{grid-template-columns:1fr 1fr}
+.skills div{grid-template-columns:1fr;gap:6px}
+.certs{grid-template-columns:1fr}
+.screen{height:420px}
+section{padding:60px 0}
+}
+@media(max-width:560px){nav b{display:none}.probe{padding:18px}.bars{gap:4px}.bars span{font-size:10.5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>Shrusti Sawant</b><div>
+<a href="#about">About</a><a href="#marketplace">Marketplace 360°</a><a href="#purebloom">PureBloom</a><a href="#skills">Skills</a><a href="#certificates">Certificates</a><a href="#contact">Contact</a>
+</div></div></nav>
+
+<header class="hero"><div class="wrap">
+<div>
+<p class="who">Shrusti Sandeep Sawant, data analyst (fresher)</p>
+<h1>I find out why the numbers look that way.</h1>
+<p>B.Sc. IT graduate from Mumbai. I clean data, question it with SQL and Python, and turn the answers into actions a business can take.</p>
+<div class="btns"><a class="btn" href="#marketplace">See my projects</a><a class="btn line" href="files/Shrusti_Sawant_Resume.pdf" download>Download resume</a></div>
+</div>
+<div class="probe">
+<h3>How late was the parcel?</h3>
+<p>Average review score from my analysis of delivered orders. Select a bar.</p>
+<div class="score" aria-live="polite"><strong id="val">2.10</strong><div><div class="stars" id="stars" aria-hidden="true">★★★★★</div><p id="cap"></p></div></div>
+<div class="bars" id="bars"></div>
+</div>
+</div></header>
+
+<main>
+<section id="about"><div class="wrap about">
+<div>
+<h2>About me</h2>
+<p>I am starting my career in data analysis. I like the part where a messy set of tables becomes a clear answer, and I try to say honestly what the data can and cannot prove.</p>
+<p>I have built an end-to-end analytics project and an online store, so I understand e-commerce from both sides: how the data is created and what it can tell you afterwards.</p>
+</div>
+<dl class="facts">
+<div><dt>Looking for</dt><dd>Data Analyst, Junior Data Analyst or Trainee roles</dd></div>
+<div><dt>Based in</dt><dd>Mumbai, Maharashtra</dd></div>
+<div><dt>Education</dt><dd>B.Sc. Information Technology, VIVA College</dd></div>
+<div><dt>Strengths</dt><dd>Clear communication, attention to detail, problem-solving, teamwork, quick learning</dd></div>
+</dl>
+</div></section>
+
+<section class="case" id="marketplace"><div class="wrap">
+<h2>Marketplace 360°</h2>
+<p class="lead">An end-to-end analysis of a real Brazilian e-commerce marketplace (public Olist data, 2016 to 2018). Where does revenue come from, why do customers not return, and why are deliveries late?</p>
+<div class="btns"><a class="btn" href="dashboard/index.html" target="_blank" rel="noopener">Open the live dashboard</a><a class="btn line" href="files/Marketplace360_Report.pdf" target="_blank" rel="noopener">Read the business report</a><a class="btn line" href="files/Marketplace360_Presentation.pptx" download>Download the slides</a></div>
+<div class="nums">
+<div><strong>99,441</strong><span>orders analysed across nine related tables</span></div>
+<div><strong>6.77%</strong><span>of deliveries arrived after the promised date</span></div>
+<div><strong>3.04%</strong><span>of customers bought more than once</span></div>
+<div><strong>67%</strong><span>of item revenue came from the top 10% of sellers</span></div>
+</div>
+<div class="tabs" id="tabs" role="group" aria-label="Dashboard page"></div>
+<div class="screen" tabindex="0"><img id="shot" src="assets/overview.jpg" alt="Overview page of the dashboard"></div>
+<div class="story">
+<div>
+<h3>What I did</h3>
+<ul>
+<li>Cleaned and validated the data in Python and summarised it in Excel.</li>
+<li>Wrote 45 SQL business queries using joins, CTEs and window functions.</li>
+<li>Grouped customers with RFM and cohort analysis.</li>
+<li>Tested whether late and on-time orders are reviewed differently.</li>
+<li>Compared five forecasting methods; the best had 7.9% error on 4 unseen months.</li>
+<li>Built a six-page interactive web dashboard, a report and a 12-slide presentation.</li>
+</ul>
+</div>
+<div>
+<h3>What I recommended</h3>
+<ul>
+<li>Alert customers before the promised delivery date passes.</li>
+<li>Review carrier routes, since most of the delay happens after the seller hands over.</li>
+<li>Remind sellers before their shipping deadline.</li>
+<li>Test a win-back offer on 22,436 high-spend customers at risk, with a control group.</li>
+<li>Plan carrier capacity before peak months.</li>
+</ul>
+<p class="lead" style="font-size:15px">Limits: the data is historical and has no cost or profit figures. The findings show association, so each action should be tested first.</p>
+</div>
+</div>
+<ul class="tags"><li>Python</li><li>pandas</li><li>SQL</li><li>Excel</li><li>Statistics</li><li>Forecasting</li><li>HTML and JavaScript dashboard</li></ul>
+</div></section>
+
+<section class="bloom" id="purebloom"><div class="wrap split">
+<div>
+<h2>PureBloom Naturales</h2>
+<p>A responsive online store for natural skincare that I designed and built, with 22 products across 5 categories: face, hair, body, baby and wellness.</p>
+<p>The payment flow is simulated, so you can try the whole journey from search to checkout.</p>
+<div class="btns"><a class="btn" href="https://shrusawant03.github.io/purebloom-naturales/" target="_blank" rel="noopener">Visit the live store</a></div>
+</div>
+<div class="shelf">
+<div><h3>Find products</h3><p>Search, filters and sorting by popularity, price or discount.</p></div>
+<div><h3>Get suggestions</h3><p>Recommendations based on skin type, concerns and budget.</p></div>
+<div><h3>Buy</h3><p>A cart that is saved between visits, coupon logic, checkout form checks and a simulated payment.</p></div>
+<div><h3>Use it anywhere</h3><p>Mobile-first layout, accessible navigation and light and dark themes.</p></div>
+</div>
+</div></section>
+
+<section id="skills"><div class="wrap">
+<h2>Skills</h2>
+<div class="skills">
+<div><h3>Data analysis</h3><p>Data cleaning and validation, exploratory analysis, KPI tracking, trends, customer segmentation, business reporting</p><p class="where">Used in Marketplace 360°</p></div>
+<div><h3>SQL</h3><p>Filtering, joins, aggregation, subqueries, CTEs, window functions</p><p class="where">45 queries in Marketplace 360°</p></div>
+<div><h3>Excel</h3><p>Formulas, lookups, PivotTables, charts and reporting</p><p class="where">Marketplace 360° analysis workbook</p></div>
+<div><h3>Power BI</h3><p>Dashboards, data visualisation, Power Query, basic DAX</p><p class="where">SkillCourse self-learning, Jul 2026</p></div>
+<div><h3>Python</h3><p>Basic familiarity for data analysis; currently learning pandas and NumPy</p><p class="where">Marketplace 360° notebooks</p></div>
+<div><h3>Tools</h3><p>GitHub, AI tools including Claude, PowerPoint, Word</p><p class="where">Across both projects</p></div>
+</div>
+</div></section>
+
+<section id="certificates" style="padding-top:0"><div class="wrap">
+<h2>Certificates</h2>
+<div class="certs">
+<div class="cert"><h3>AI Tools &amp; Claude Workshop</h3><p>be10X, December 2026</p></div>
+<div class="cert"><h3>SQL Course</h3><p>SkillCourse, self learning, July 2026</p></div>
+<div class="cert"><h3>Microsoft Power BI</h3><p>SkillCourse, self learning, July 2026</p></div>
+<div class="cert"><h3>Microsoft Excel with A.I. Masterclass</h3><p>SkillCourse, self learning, July 2026</p></div>
+</div>
+<p><a href="https://linkedin.com/in/shrusti-sawant-15b94441b" target="_blank" rel="noopener">See my certificates on LinkedIn</a></p>
+</div></section>
+</main>
+
+<footer id="contact"><div class="wrap">
+<h2>Hiring a data analyst fresher?</h2>
+<p>I would be glad to walk you through either project.</p>
+<div class="contact">
+<a href="mailto:shrustisawant06@gmail.com">shrustisawant06@gmail.com</a>
+<a href="https://linkedin.com/in/shrusti-sawant-15b94441b" target="_blank" rel="noopener">LinkedIn</a>
+<a href="https://github.com/shrusawant03" target="_blank" rel="noopener">GitHub</a>
+<a href="files/Shrusti_Sawant_Resume.pdf" download>Download resume</a>
+</div>
+<small>Marketplace 360° uses the Brazilian E-Commerce Public Dataset by Olist (Kaggle, CC BY-NC-SA 4.0).</small>
+</div></footer>
+
+<script>
+const D=[["8+ days","early",4.32,"70,929"],["1–7","early",4.20,"17,234"],["On","date",4.03,"1,280"],["1–3","late",3.29,"1,852"],["4–7","late",2.10,"1,748"],["8–14","late",1.67,"1,446"],["15+","late",1.72,"1,335"]];
+const bars=document.getElementById('bars');
+function pick(i){const d=D[i];val.textContent=d[2].toFixed(2);stars.style.setProperty('--f',d[2]*20+'%');
+cap.textContent=(i===2?'Arrived on the promised date':'Arrived '+d[0].replace(' days','')+' days '+d[1])+' ('+d[3]+' orders)';
+[...bars.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+D.forEach((d,i)=>{const b=document.createElement('button');b.type='button';
+b.innerHTML=`<i style="height:${d[2]/4.32*125}px"></i><span>${d[0]}<br>${d[1]}</span>`;
+b.setAttribute('aria-label',`${d[0]} ${d[1]}: ${d[2]} stars`);b.onclick=()=>pick(i);bars.append(b)});
+pick(4);
+const tabs=document.getElementById('tabs');
+['Overview','Customers','Catalog','Delivery','Payments','Forecast'].forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',i===0);
+b.onclick=()=>{shot.src='assets/'+n.toLowerCase()+'.jpg';shot.alt=n+' page of the dashboard';shot.parentNode.scrollTop=0;[...tabs.children].forEach(x=>x.setAttribute('aria-pressed',x===b))};tabs.append(b)});
+</script>
+</body>
+</html>
